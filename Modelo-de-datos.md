@@ -6,12 +6,15 @@ El sistema gira en torno a **seis entidades principales**:
 
 | Entidad | Descripción |
 |---|---|
-| 👤 <mark>UsuarioEntity</mark> | Usuario del sistema (familia o cuidador). Relación <mark>@ManyToMany</mark> con <mark>RoleEntity</mark>. |
-| 🎭 <mark>RoleEntity</mark> | Rol del usuario (<mark>FAMILIA</mark> / <mark>CUIDADOR</mark>). |
+| 👤 <mark>UsuarioEntity</mark> | Usuario del sistema (familia, cuidador o administrador). Relación <mark>@ManyToMany</mark> con <mark>RoleEntity</mark>. Tiene el campo <mark>activo</mark>: si es <mark>false</mark>, la cuenta está bloqueada y no puede iniciar sesión. |
+| 🎭 <mark>RoleEntity</mark> | Rol del usuario (<mark>FAMILIA</mark> / <mark>CUIDADOR</mark> / <mark>ADMIN</mark>). |
 | 🧑‍⚕️ <mark>PerfilCuidadorEntity</mark> | Perfil profesional de un cuidador, con su foto guardada como texto. Relación <mark>@OneToOne</mark> con <mark>UsuarioEntity</mark>. |
 | 📋 <mark>SolicitudEntity</mark> | Solicitud de servicio de una familia a un cuidador. Relaciones <mark>@ManyToOne</mark> con <mark>UsuarioEntity</mark> (familia) y <mark>PerfilCuidadorEntity</mark> (cuidador). |
 | ⭐ <mark>ValoracionEntity</mark> | Valoración de una solicitud completada. Relación <mark>@OneToOne</mark> con <mark>SolicitudEntity</mark>. |
 | 💳 <mark>PagoEntity</mark> | Pago de una solicitud (<mark>PENDIENTE</mark>, <mark>COMPLETADO</mark>, <mark>CANCELADO</mark>). Relación <mark>@OneToOne</mark> con <mark>SolicitudEntity</mark>. |
+
+> [!NOTE]
+> El panel de administración **no añade tablas nuevas**. Solo hay dos cambios en el modelo: el campo <mark>activo</mark> de <mark>UsuarioEntity</mark> (por defecto <mark>true</mark>, así los usuarios que ya existían quedan activos al actualizar la base de datos) y el rol <mark>ADMIN</mark> en la tabla <mark>roles</mark>. Las estadísticas se calculan con consultas sobre las tablas que ya existían.
 
 ## Diagrama Entidad-Relación
 
@@ -70,6 +73,7 @@ erDiagram
         String email
         String telefono
         String password
+        boolean activo
     }
     VALORACION {
         Long id PK
@@ -131,6 +135,7 @@ classDiagram
         -String email
         -String telefono
         -String password
+        -boolean activo
         -Set~RoleEntity~ roles
     }
     class ValoracionEntity {
