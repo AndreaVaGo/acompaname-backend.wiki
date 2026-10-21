@@ -7,13 +7,13 @@ Todos los endpoints tienen como prefijo base: <mark>/api/v1</mark>
 > [!TIP]
 > **Leyenda de métodos:** 🟢 <mark>GET</mark> leer · 🟠 <mark>POST</mark> crear · 🔵 <mark>PUT</mark> actualizar · 🟣 <mark>PATCH</mark> cambiar un dato · 🔴 <mark>DELETE</mark> borrar.
 >
-> **Leyenda de acceso:** 🔓 público · 🔒 hay que iniciar sesión · 🧑‍⚕️ solo cuidadores · 👨‍👩‍👧 solo familias.
+> **Leyenda de acceso:** 🔓 público · 🔒 hay que iniciar sesión · 🧑‍⚕️ solo cuidadores · 👨‍👩‍👧 solo familias · 🛡️ solo administrador.
 
 ## Autenticación
 
 | Método | Ruta | Descripción | Acceso |
 |---|---|---|---|
-| 🟢 <mark>GET</mark> | <mark>/login</mark> | Inicio de sesión (Basic Auth) | 🔓 Público (requiere credenciales válidas) |
+| 🟢 <mark>GET</mark> | <mark>/login</mark> | Inicio de sesión (Basic Auth). Una cuenta bloqueada recibe <mark>401</mark>, igual que con una contraseña incorrecta | 🔓 Público (requiere credenciales válidas) |
 | 🟢 <mark>GET</mark> | <mark>/logout</mark> | Cierre de sesión | 🔒 Autenticado |
 
 ## Usuarios (`/usuarios`)
@@ -34,7 +34,7 @@ Todos los endpoints tienen como prefijo base: <mark>/api/v1</mark>
 |---|---|---|---|
 | 🟢 <mark>GET</mark> | <mark>/roles</mark> | Listar los roles | 🔓 Público |
 
-Los roles no se crean desde la API: se crean al arrancar la aplicación (<mark>RoleInitializer</mark>).
+Los roles no se crean desde la API: se crean al arrancar la aplicación (<mark>RoleInitializer</mark>). El rol <mark>ADMIN</mark> también existe, pero no se puede elegir al registrarse: el administrador se crea al arrancar con <mark>AdminInitializer</mark> (ver [Instalación y configuración](Instalacion-y-configuracion)).
 
 ## Perfiles de cuidador (`/cuidadores`)
 
@@ -82,6 +82,21 @@ Los roles no se crean desde la API: se crean al arrancar la aplicación (<mark>R
 | 🔴 <mark>DELETE</mark> | <mark>/pagos/{id}</mark> | Eliminar un pago (solo mientras está pendiente; <mark>409</mark> si no) | 👨‍👩‍👧 Familia de la solicitud |
 | 🟣 <mark>PATCH</mark> | <mark>/pagos/{id}/pagar</mark> | Marcar el pago como completado (simulado; solo una vez, <mark>409</mark> si ya no está pendiente) | 👨‍👩‍👧 Familia de la solicitud |
 
+## Administración (`/admin`)
+
+El administrador **observa y modera**: consulta estadísticas y listados de toda la plataforma, bloquea o desbloquea cuentas y elimina valoraciones inadecuadas. No edita ni borra solicitudes, pagos ni usuarios. Todas las rutas cuelgan de <mark>/api/v1/admin</mark> y cualquier usuario que no sea administrador recibe <mark>403</mark>.
+
+| Método | Ruta | Descripción | Acceso |
+|---|---|---|---|
+| 🟢 <mark>GET</mark> | <mark>/admin/estadisticas</mark> | Totales de familias, cuidadores y solicitudes por estado y por tipo, ingresos cobrados y pendientes, valoración media y tiempo medio hasta aceptar una solicitud | 🛡️ Rol <mark>ADMIN</mark> |
+| 🟢 <mark>GET</mark> | <mark>/admin/avisos</mark> | Cosas que requieren atención (por ejemplo, solicitudes pendientes) | 🛡️ Rol <mark>ADMIN</mark> |
+| 🟢 <mark>GET</mark> | <mark>/admin/cuidadores/mejor-valorados</mark> | Cuidadores con mejor nota media | 🛡️ Rol <mark>ADMIN</mark> |
+| 🟢 <mark>GET</mark> | <mark>/admin/valoraciones/ultimas</mark> | Últimas valoraciones de la plataforma | 🛡️ Rol <mark>ADMIN</mark> |
+| 🔴 <mark>DELETE</mark> | <mark>/admin/valoraciones/{id}</mark> | Eliminar una valoración inadecuada (<mark>204</mark>) | 🛡️ Rol <mark>ADMIN</mark> |
+| 🟢 <mark>GET</mark> | <mark>/admin/usuarios</mark> | Listar los usuarios con su rol y si están activos | 🛡️ Rol <mark>ADMIN</mark> |
+| 🟣 <mark>PATCH</mark> | <mark>/admin/usuarios/{id}/activo</mark> | Bloquear (<mark>activo: false</mark>) o desbloquear (<mark>activo: true</mark>) una cuenta. El administrador no puede bloquearse a sí mismo | 🛡️ Rol <mark>ADMIN</mark> |
+| 🟢 <mark>GET</mark> | <mark>/admin/solicitudes?estado=</mark> | Listar las solicitudes, con filtro opcional por estado | 🛡️ Rol <mark>ADMIN</mark> |
+
 ## Ejemplo de petición — Registro de usuario
 
 ```http
@@ -107,6 +122,20 @@ Content-Type: application/json
   "roles": ["FAMILIA"]
 }
 ```
+
+## Ejemplo de petición — Bloquear a un usuario (administrador)
+
+```http
+PATCH /api/v1/admin/usuarios/5/activo
+Authorization: Basic <email:contraseña del administrador en Base64>
+Content-Type: application/json
+
+{
+  "activo": false
+}
+```
+
+Respuesta: <mark>200 OK</mark> con el usuario actualizado. Desde ese momento, cualquier petición de esa cuenta recibe <mark>401</mark>.
 
 ---
 [🏠 Volver al índice](Home)
