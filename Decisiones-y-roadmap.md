@@ -21,10 +21,16 @@ Documentar el porqué de las decisiones, no solo el qué, para dejar constancia 
 | ✅ **Testcontainers para los tests de integración** | Prueban con un MySQL real, el mismo que usa la aplicación, en vez de una base de datos distinta en memoria. |
 | ✅ **Filtrar las valoraciones en el servidor (no en el frontend)** | Antes <mark>GET /valoraciones</mark> devolvía todas y el frontend filtraba, así que cualquiera podía ver valoraciones ajenas llamando a la API. Ahora el servicio busca solo las de la familia o el cuidador que ha iniciado sesión. Las valoraciones de un cuidador se muestran en su perfil público con un endpoint aparte y público. |
 | ✅ **Tests de entidad sencillos** | Aunque las entidades casi no tienen lógica, se comprueban sus constructores (incluidos los antiguos, que aún se usan) para que un cambio al <mark>refactorizar</mark> no rompa nada sin avisar. |
-| ✅ **Java 21 y no una versión más nueva** | Lombok no funciona bien con las versiones más nuevas de Java sin configuración extra y daba errores de compilación. Con Java 21 todo compila y los 337 tests pasan. |
+| ✅ **Java 21 y no una versión más nueva** | Lombok no funciona bien con las versiones más nuevas de Java sin configuración extra y daba errores de compilación. Con Java 21 todo compila y los 436 tests pasan. |
 | ✅ **Origen CORS en una propiedad (<mark>CORS_ORIGINS</mark>)** | Para <mark>refactorizar</mark> el código: la dirección del frontend ya no está escrita en la clase de seguridad, así que se puede cambiar al desplegar sin tocar el código. |
 | ✅ **Carpetas (paquetes) con nombres en inglés** | Otro <mark>refactorizar</mark> hecho tras la entrega: el nombre de los paquetes sigue una sola convención (<mark>caregiverprofile</mark>, <mark>servicerequest</mark>, <mark>review</mark>...) sin cambiar el comportamiento. |
 | ✅ **Endpoint público de cuidadores ocupados (solo ids)** | El buscador de las familias funciona sin iniciar sesión, así que la consulta de qué cuidadores están ocupados en unas fechas también es pública. Solo devuelve números de id, sin nombres ni datos personales, y reutiliza la misma regla de cruce de fechas que el control de solapamientos al aceptar una solicitud. |
+| ✅ **El administrador solo observa y modera** | Puede ver estadísticas y listados, bloquear o desbloquear cuentas y eliminar valoraciones inadecuadas. No edita ni borra solicitudes, pagos ni usuarios, y no puede hacerse pasar por otra cuenta. Así tiene los permisos justos y no puede alterar los datos de negocio de las familias y los cuidadores. |
+| ✅ **Bloquear con un campo <mark>activo</mark> en vez de borrar al usuario** | Borrar un usuario arrastraría sus solicitudes, pagos y valoraciones. Con <mark>activo = false</mark> la cuenta no puede entrar, pero sus datos se conservan y se puede desbloquear después. El campo tiene valor por defecto <mark>true</mark>, así que los usuarios que ya existían siguen activos al actualizar la base de datos. |
+| ✅ **Una cuenta bloqueada recibe <mark>401</mark>, igual que una contraseña incorrecta** | No se revela que la cuenta existe. Como Basic Auth comprueba el usuario en cada petición, el bloqueo es inmediato sin necesidad de cerrar sesiones. |
+| ✅ **El administrador no puede bloquearse a sí mismo** | Si lo hiciera perdería el acceso al panel y no habría nadie para desbloquearlo. El servicio lo rechaza con <mark>403</mark>. |
+| ✅ **El administrador se crea con variables de entorno (<mark>AdminInitializer</mark>)** | Así no hay ninguna credencial de administrador escrita en el repositorio: si no se definen <mark>ADMIN_EMAIL</mark> y <mark>ADMIN_PASSWORD</mark>, no se crea. El rol <mark>ADMIN</mark> no se puede elegir al registrarse. |
+| ✅ **Probar el arranque del administrador contra una base de datos real** | Al arrancar con las variables de administrador falló un <mark>LazyInitializationException</mark> que los tests con repositorios simulados no detectaron, porque no hay sesión de base de datos de verdad. Se arregló con <mark>@Transactional</mark> y se añadió <mark>AdminInitializerIntegrationTest</mark> con Testcontainers. |
 
 # ⚠️ Limitaciones conocidas
 
@@ -38,6 +44,8 @@ Documentar el porqué de las decisiones, no solo el qué, para dejar constancia 
 - 🚧 **Sin límite de intentos de login** (falta proteger la aplicación de quien pruebe contraseñas una y otra vez).
 - 🐢 **Algunas consultas cargan todos los registros y filtran en Java** (<mark>findAll()</mark>), por ejemplo la de los cuidadores ocupados. Con pocos datos no se nota; con muchos habría que pasarlas a consultas del repositorio.
 - 🕘 **Las reservas son por días completos, no por horas.** Si un cuidador tiene un servicio aceptado de 9 a 12, la aplicación lo considera ocupado todo ese día. La mejora sería añadir hora de inicio y de fin a la solicitud y que el solapamiento se compruebe también por horas.
+- 🛡️ **Un solo administrador, creado al arrancar:** no hay pantalla para crear más administradores ni para cambiar su contraseña; se hace con las variables de entorno.
+- 🙈 **El motivo del bloqueo no se explica:** una cuenta bloqueada recibe el mismo <mark>401</mark> que una contraseña incorrecta, así que la persona no sabe que está bloqueada.
 
 # 🗺 Roadmap / Mejoras futuras
 
@@ -53,6 +61,7 @@ Documentar el porqué de las decisiones, no solo el qué, para dejar constancia 
 - 🔍 Filtros de búsqueda avanzados (especialidad, tarifa, disponibilidad)
 - 🖼️ Guardar las fotos de perfil como archivos en un almacenamiento externo (ahora se guardan reducidas, como texto)
 - ☁️ Despliegue (imagen Docker y base de datos en la nube)
+- 📝 Registro de las acciones del administrador (quién bloqueó o borró qué, y cuándo)
 
 ---
 [🏠 Volver al índice](Home)
