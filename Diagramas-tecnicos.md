@@ -95,6 +95,36 @@ flowchart LR
     U10 -.->|extend| U5
 ```
 
+**<ins>Administrador</ins>**
+
+```mermaid
+flowchart LR
+    A([Administrador])
+    subgraph SIS[Acompáñame]
+        direction TB
+        U1([Iniciar sesión])
+        U2([Cerrar sesión])
+        U3([Ver el resumen de actividad])
+        U4([Ver los avisos])
+        U5([Ver los cuidadores mejor valorados])
+        U6([Ver las últimas valoraciones])
+        U7([Eliminar una valoración inadecuada])
+        U8([Ver los usuarios])
+        U9([Bloquear o desbloquear una cuenta])
+        U10([Ver las solicitudes y filtrarlas por estado])
+    end
+    A --- U1
+    A --- U2
+    A --- U3
+    A --- U4
+    A --- U5
+    A --- U6
+    A --- U8
+    A --- U10
+    U7 -.->|extend| U6
+    U9 -.->|extend| U8
+```
+
 ## Secuencia: registro y login
 
 ```mermaid
@@ -120,8 +150,12 @@ sequenceDiagram
     C-->>F: 201 Created
     U->>F: Inicia sesión
     F->>C: GET /api/v1/login (cabecera Basic Auth)
-    C-->>F: 200 OK {id, email, rol}
-    F->>F: Pinia guarda la sesión en sessionStorage
+    alt La cuenta está bloqueada (activo = false) o la contraseña es incorrecta
+        C-->>F: 401 Unauthorized
+    else Credenciales válidas y cuenta activa
+        C-->>F: 200 OK {id, email, rol}
+        F->>F: Pinia guarda la sesión en sessionStorage
+    end
 ```
 
 ## Secuencia: solicitar un servicio
@@ -176,6 +210,75 @@ sequenceDiagram
     A->>D: INSERT valoraciones
 ```
 
+## Secuencia: el administrador abre el panel y bloquea una cuenta
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Adm as Administrador
+    actor Usu as Usuario bloqueado
+    participant F as Frontend Vue
+    participant A as API REST (Spring Security)
+    participant S as AdminServiceImpl
+    participant D as MySQL
+
+    Adm->>F: Inicia sesión con su email y contraseña
+    F->>A: GET /api/v1/login (Basic Auth)
+    A-->>F: 200 OK {id, email, rol: ADMIN}
+    F->>F: El guard del router lo lleva a /admin
+
+    F->>A: GET /api/v1/admin/estadisticas
+    A->>A: ¿Tiene la autoridad ADMIN?
+    A->>S: estadisticas()
+    S->>D: Cuenta usuarios y solicitudes, suma pagos y calcula la media
+    S-->>F: EstadisticasDTOResponse
+    F->>A: GET /admin/avisos, /admin/cuidadores/mejor-valorados, /admin/valoraciones/ultimas, /admin/usuarios y /admin/solicitudes
+    A-->>F: Listas del panel
+
+    Adm->>F: Pulsa Bloquear en un usuario
+    F->>A: PATCH /api/v1/admin/usuarios/{id}/activo {activo: false}
+    A->>S: cambiarActivo(id, false)
+    alt Es su propia cuenta
+        S-->>F: 403 Forbidden
+    else Es otra cuenta
+        S->>D: UPDATE usuarios SET activo = false
+        S-->>F: 200 OK (usuario actualizado)
+    end
+    F->>A: GET /api/v1/admin/usuarios
+    A-->>F: Lista actualizada (el usuario aparece Bloqueado)
+
+    Usu->>F: Intenta seguir usando la aplicación
+    F->>A: Cualquier petición con su Basic Auth
+    A->>D: Busca al usuario y comprueba activo
+    A-->>F: 401 Unauthorized (como una contraseña incorrecta)
+```
+
+## Secuencia: el administrador elimina una valoración
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Adm as Administrador
+    participant F as Frontend Vue
+    participant A as API REST (Spring Security)
+    participant S as AdminServiceImpl
+    participant D as MySQL
+
+    Adm->>F: Pulsa Eliminar en una de las últimas valoraciones
+    F->>A: DELETE /api/v1/admin/valoraciones/{id}
+    A->>A: ¿Tiene la autoridad ADMIN?
+    A->>S: borrarValoracion(id)
+    alt La valoración no existe
+        S-->>F: 404 Not Found
+    else Existe
+        S->>D: DELETE valoraciones WHERE id = {id}
+        S-->>F: 204 No Content
+    end
+    F->>A: GET /admin/valoraciones/ultimas, /admin/cuidadores/mejor-valorados y /admin/estadisticas
+    A-->>F: Lista, notas y media recalculadas
+    F->>F: Muestra "Valoración eliminada."
+```
+
 ## Modelo Chen
 
 ```mermaid
@@ -222,6 +325,7 @@ flowchart TB
     a_Usuario_email(["email"]) --- e_Usuario
     a_Usuario_telefono(["telefono"]) --- e_Usuario
     a_Usuario_password(["password"]) --- e_Usuario
+    a_Usuario_activo(["activo"]) --- e_Usuario
     e_Valoracion["VALORACION"]
     a_Valoracion_id(["id"]) --- e_Valoracion
     a_Valoracion_comentario(["comentario"]) --- e_Valoracion
