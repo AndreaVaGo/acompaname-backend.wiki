@@ -24,6 +24,7 @@ Un paquete por funcionalidad:
 
 ```
 dev.andrea.acompaname_backend
+├── admin            Panel de administración (estadísticas, moderación)
 ├── auth             Login / logout
 ├── generics         InterfaceGenericService (contrato CRUD común)
 ├── globals          GlobalExceptionHandler
@@ -32,7 +33,7 @@ dev.andrea.acompaname_backend
 ├── role             Roles
 ├── security         SecurityConfiguration, JpaUserDetailsService
 ├── servicerequest   Solicitudes de servicio
-├── user             Usuarios
+├── user             Usuarios (y AdminInitializer, que crea el administrador)
 └── review           Valoraciones
 ```
 
@@ -107,6 +108,62 @@ classDiagram
     SolicitudRepository --|> JpaRepository
     SolicitudRepository --> SolicitudEntity
 ```
+
+## 🛡 Módulo de administración
+
+El paquete <mark>admin</mark> sigue el mismo esquema de capas, con una diferencia: **no es un CRUD de una entidad**, sino una vista de consulta y moderación sobre varias. Por eso su servicio no hereda de <mark>InterfaceGenericService</mark> y no tiene entidad propia: lee de los repositorios de los demás módulos.
+
+```mermaid
+classDiagram
+    class AdminController {
+        +estadisticas() EstadisticasDTOResponse
+        +avisos() AvisosDTOResponse
+        +mejoresCuidadores() List~CuidadorValoradoDTOResponse~
+        +ultimasValoraciones() List~AdminValoracionDTOResponse~
+        +borrarValoracion(id)
+        +usuarios() List~AdminUsuarioDTOResponse~
+        +cambiarActivo(id, dto) AdminUsuarioDTOResponse
+        +solicitudes(estado) List~AdminSolicitudDTOResponse~
+    }
+    class AdminService {
+        <<interface>>
+    }
+    class AdminServiceImpl {
+        -UsuarioRepository usuarioRepository
+        -PerfilCuidadorRepository perfilCuidadorRepository
+        -SolicitudRepository solicitudRepository
+        -PagoRepository pagoRepository
+        -ValoracionRepository valoracionRepository
+    }
+    class AdminActivoDTORequest
+    class EstadisticasDTOResponse
+    class AdminUsuarioDTOResponse
+    class AdminSolicitudDTOResponse
+    class AdminValoracionDTOResponse
+    class AdminInitializer {
+        +run()
+    }
+    class UsuarioRepository {
+        <<interface>>
+    }
+    class RoleRepository {
+        <<interface>>
+    }
+
+    AdminController --> AdminService
+    AdminController ..> AdminActivoDTORequest
+    AdminServiceImpl ..|> AdminService
+    AdminServiceImpl ..> EstadisticasDTOResponse
+    AdminServiceImpl ..> AdminUsuarioDTOResponse
+    AdminServiceImpl ..> AdminSolicitudDTOResponse
+    AdminServiceImpl ..> AdminValoracionDTOResponse
+    AdminInitializer --> UsuarioRepository
+    AdminInitializer --> RoleRepository
+```
+
+- 📊 **Solo DTOs de salida:** el servicio convierte los datos a DTOs propios (<mark>AdminUsuarioDTOResponse</mark>, etc.) y nunca devuelve entidades; la contraseña no sale en ninguno.
+- ✍️ **Dos únicas escrituras:** cambiar el campo <mark>activo</mark> de un usuario y borrar una valoración. Ambas llevan <mark>@Transactional</mark>. Todo lo demás son consultas.
+- 🚀 **<mark>AdminInitializer</mark>:** un <mark>CommandLineRunner</mark> que se ejecuta al arrancar (después de <mark>RoleInitializer</mark>) y crea el administrador solo si existen las variables <mark>ADMIN_EMAIL</mark> y <mark>ADMIN_PASSWORD</mark>.
 
 **Patrones y principios aplicados:**
 
