@@ -2,15 +2,16 @@
 
 # 🧪 Testing
 
-El proyecto cuenta con **337 tests** que cubren la lógica de negocio, la capa de exposición HTTP, la seguridad y la integración con base de datos real:
+El proyecto cuenta con **436 tests** que cubren la lógica de negocio, la capa de exposición HTTP, la seguridad, el panel de administración y la integración con base de datos real:
 
 | Tipo | Qué comprueba |
 |---|---|
 | 🧩 Servicios (unitarios, con Mockito) | La lógica de negocio de cada módulo, incluidos los errores, la privacidad de las valoraciones y la de la dirección |
 | 🌐 Controladores (MockMvc) | Códigos de estado y JSON de cada endpoint |
-| 🧱 Entidades (unitarios) | **41 tests nuevos:** constructores, getters y setters de las seis entidades |
-| 🐳 Integración (Testcontainers + seguridad) | Repositorios contra MySQL real y reglas de acceso con peticiones reales |
+| 🧱 Entidades (unitarios) | Constructores, getters y setters de las seis entidades |
+| 🐳 Integración (Testcontainers + seguridad) | Repositorios y consultas contra MySQL real y reglas de acceso con peticiones reales |
 | 🛡️ Excepciones y seguridad (unitarios) | Códigos de error y datos del usuario que inicia sesión |
+| 👑 Panel de administración | Estadísticas, avisos, moderación, bloqueo de cuentas y creación del administrador |
 | 🚀 Arranque de la aplicación | Que el contexto de Spring carga |
 
 - 🧩 **Tests unitarios de Service** (<mark>Mockito</mark>): cada <mark>ServiceImpl</mark> está testeado de forma aislada, mockeando sus repositorios. Hay una clase para los casos normales y otra para los errores (<mark>...ErroresTest</mark>).
@@ -25,19 +26,32 @@ El proyecto cuenta con **337 tests** que cubren la lógica de negocio, la capa d
 
 ![Resultado de los tests del backend](https://github.com/AndreaVaGo/acompaname-backend/blob/main/docs/screenshots/tests-backend.png?raw=true)
 
+## 👑 Tests del panel de administración
+
+El panel tiene tests en todas las capas:
+
+- 🧩 **Servicio (Mockito):** <mark>AdminServiceImplTest</mark> (estadísticas), <mark>AdminServiceImplAvisosTest</mark>, <mark>AdminServiceImplUsuariosTest</mark> (bloquear y desbloquear, incluido que el administrador no puede bloquearse a sí mismo) y <mark>AdminServiceImplValoracionesTest</mark> (borrar valoraciones).
+- 🌐 **Controlador (MockMvc):** <mark>AdminControllerTest</mark> comprueba el código de estado y el JSON de los ocho endpoints.
+- 🐳 **Consultas contra MySQL real (Testcontainers):** <mark>AdminConsultasIntegrationTest</mark>, <mark>AdminAvisosIntegrationTest</mark>, <mark>AdminSolicitudesIntegrationTest</mark> y <mark>AdminValoracionesIntegrationTest</mark>. Con una base de datos de verdad se comprueba que las consultas de recuento, ingresos y medias devuelven los números correctos.
+- 🔒 **Seguridad:** <mark>SecurityAdminTest</mark> comprueba con peticiones reales que <mark>/admin/**</mark> responde <mark>401</mark> sin iniciar sesión, <mark>403</mark> a una familia o a un cuidador y <mark>200</mark> al administrador, y que una cuenta bloqueada no puede entrar.
+- 🚀 **Creación del administrador:** <mark>AdminInitializerTest</mark> (con repositorios simulados) y <mark>AdminInitializerIntegrationTest</mark> (con MySQL real).
+
+> [!IMPORTANT]
+> **Lección aprendida:** al arrancar la aplicación con las variables de administrador, <mark>AdminInitializer</mark> fallaba con un <mark>LazyInitializationException</mark>, y los tests con repositorios simulados **no lo detectaron** porque no hay sesión de base de datos de verdad. Se arregló con <mark>@Transactional</mark> y se añadió <mark>AdminInitializerIntegrationTest</mark>, que prueba la creación del administrador contra MySQL real y habría fallado antes del arreglo. Por eso, para lo que depende de la base de datos, no basta con los mocks.
+
 ## Cobertura
 
-La cobertura se mide con **JaCoCo**. Al ejecutar <mark>./mvnw test</mark> se genera el informe en <mark>target/site/jacoco/index.html</mark>. El resultado actual es de un **95 % de instrucciones** y un **93 % de ramas**, por encima del 70 % mínimo que se pedía.
+La cobertura se mide con **JaCoCo**. Al ejecutar <mark>./mvnw test</mark> se genera el informe en <mark>target/site/jacoco/index.html</mark>. El resultado actual es de un **96 % de instrucciones** y un **95 % de ramas**, por encima del 70 % mínimo que se pedía.
 
 ![Cobertura de los tests del backend](https://github.com/AndreaVaGo/acompaname-backend/blob/main/docs/screenshots/cobertura-backend.png?raw=true)
 
 Además de los casos normales, hay tests pensados para los **casos límite y de seguridad**:
 
 - 🔎 **404:** pedir, editar o borrar algo que no existe (pagos, solicitudes, usuarios, perfiles y valoraciones).
-- 🚫 **403:** que un usuario no pueda ver, editar ni borrar las solicitudes, el perfil, los datos o las valoraciones de otra persona (el listado de valoraciones solo devuelve las del propio usuario), ni que un cuidador pueda crear, cambiar, borrar o pagar el pago de su solicitud. Se comprueba también que en esos casos no se guarda ni se borra nada.
+- 🚫 **403:** que un usuario no pueda ver, editar ni borrar las solicitudes, el perfil, los datos o las valoraciones de otra persona (el listado de valoraciones solo devuelve las del propio usuario), ni que un cuidador pueda crear, cambiar, borrar o pagar el pago de su solicitud. Se comprueba también que en esos casos no se guarda ni se borra nada. Y que solo el administrador entra en <mark>/admin/**</mark>.
 - ⚔️ **409:** registrar dos veces el mismo email, aceptar una solicitud que se cruza con otra ya aceptada del mismo cuidador, crear un segundo pago de la misma solicitud o tocar un pago que ya no está pendiente.
 - ⚠️ **400:** enviar un pago sin importe o sin solicitud, una fecha de fin anterior a la de inicio, un parámetro de la URL con formato incorrecto o un JSON mal formado.
-- 🔒 **401:** llamar sin iniciar sesión a rutas privadas (pagos, solicitudes, <mark>mi-perfil</mark>). El listado y el perfil público de los cuidadores, y la consulta de cuidadores ocupados, sí se pueden ver sin cuenta.
+- 🔒 **401:** llamar sin iniciar sesión a rutas privadas (pagos, solicitudes, <mark>mi-perfil</mark>, administración) o iniciar sesión con una cuenta bloqueada. El listado y el perfil público de los cuidadores, y la consulta de cuidadores ocupados, sí se pueden ver sin cuenta.
 - 💳 **Pago automático:** al aceptar una solicitud se crea el pago pendiente con la tarifa del cuidador, y al rechazarla no se crea ninguno.
 - 📅 **Cuidadores ocupados:** solo cuentan las solicitudes aceptadas del mismo cuidador cuyas fechas se cruzan con las pedidas; sin fecha de fin se cuenta un solo día.
 
