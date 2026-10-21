@@ -8,17 +8,17 @@ Este repositorio contiene la **API REST** del proyecto, desarrollada con **Sprin
 
 Proyecto final del bootcamp de Desarrollo Web Full Stack (850h) en **Factoría F5 — Digital Academy**.
 
-![Java](https://img.shields.io/badge/Java-21-orange) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.1-6DB33F) ![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1) ![Docker](https://img.shields.io/badge/Docker-compose-2496ED) ![Tests](https://img.shields.io/badge/tests-337-success)
+![Java](https://img.shields.io/badge/Java-21-orange) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.1-6DB33F) ![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1) ![Docker](https://img.shields.io/badge/Docker-compose-2496ED) ![Tests](https://img.shields.io/badge/tests-436-success)
 
 ---
 
 ## 📚 Índice de la wiki
 
-- **[Arquitectura y patrones](Arquitectura-y-patrones)** — capas, DTO, mappers, excepciones y patrones de diseño
+- **[Arquitectura y patrones](Arquitectura-y-patrones)** — capas, DTO, mappers, excepciones, patrones de diseño y módulo de administración
 - **[Modelo de datos](Modelo-de-datos)** — diagrama entidad-relación y diagrama de clases
-- **[Instalación y configuración](Instalacion-y-configuracion)** — requisitos, pasos para arrancar y variables de entorno
+- **[Instalación y configuración](Instalacion-y-configuracion)** — requisitos, pasos para arrancar, variables de entorno y creación del administrador
 - **[Endpoints de la API](Endpoints-de-la-API)** — todos los endpoints con su nivel de acceso y un ejemplo
-- **[Seguridad](Seguridad)** — autenticación, roles, propietario, CORS y contraseñas
+- **[Seguridad](Seguridad)** — autenticación, roles, propietario, CORS, contraseñas y seguridad del panel de administración
 - **[Testing](Testing)** — tipos de tests, Testcontainers y cobertura
 - **[Diagramas técnicos](Diagramas-tecnicos)** — casos de uso, secuencias y modelo de Chen
 - **[Diseño y gestión](Diseno-y-gestion)** — bocetos, mockups, Figma y organización en JIRA
@@ -37,10 +37,15 @@ La plataforma permite a las **familias**:
 - 💳 Pagar el servicio (pago simulado)
 - ⭐ Valorar el servicio recibido una vez completado
 
-Y a los **cuidadores**:
+A los **cuidadores**:
 - 🧑‍⚕️ Registrarse y crear su perfil profesional (especialidad, experiencia, tarifa, disponibilidad y foto)
 - 📥 Consultar y gestionar las solicitudes que reciben
 - ✅ Aceptar, rechazar o marcar como completadas las solicitudes
+
+Y al **administrador**:
+- 📊 Ver un resumen de la actividad (familias, cuidadores, solicitudes, ingresos y valoración media) y los avisos que requieren atención
+- 🚫 Bloquear y desbloquear cuentas de usuario
+- 🗑️ Eliminar valoraciones inadecuadas
 
 ---
 
