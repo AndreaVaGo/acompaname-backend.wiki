@@ -2,7 +2,7 @@
 
 # 🧪 Testing
 
-El proyecto cuenta con **436 tests** que cubren la lógica de negocio, la capa de exposición HTTP, la seguridad, el panel de administración y la integración con base de datos real:
+El proyecto cuenta con **447 tests** que cubren la lógica de negocio, la capa de exposición HTTP, la seguridad, el panel de administración y la integración con base de datos real:
 
 | Tipo | Qué comprueba |
 |---|---|
@@ -49,14 +49,14 @@ Además de los casos normales, hay tests pensados para los **casos límite y de 
 
 - 🔎 **404:** pedir, editar o borrar algo que no existe (pagos, solicitudes, usuarios, perfiles y valoraciones).
 - 🚫 **403:** que un usuario no pueda ver, editar ni borrar las solicitudes, el perfil, los datos o las valoraciones de otra persona (el listado de valoraciones solo devuelve las del propio usuario), ni que un cuidador pueda crear, cambiar, borrar o pagar el pago de su solicitud. Se comprueba también que en esos casos no se guarda ni se borra nada. Y que solo el administrador entra en <mark>/admin/**</mark>.
-- ⚔️ **409:** registrar dos veces el mismo email, aceptar una solicitud que se cruza con otra ya aceptada del mismo cuidador, crear un segundo pago de la misma solicitud o tocar un pago que ya no está pendiente.
+- ⚔️ **409:** registrar dos veces el mismo email, aceptar una solicitud que se cruza con otra ya aceptada del mismo cuidador, crear un segundo pago de la misma solicitud, crear el pago de una solicitud que todavía no está completada o tocar un pago que ya no está pendiente.
 - ⚠️ **400:** enviar un pago sin importe o sin solicitud, una fecha de fin anterior a la de inicio, un parámetro de la URL con formato incorrecto o un JSON mal formado.
 - 🔒 **401:** llamar sin iniciar sesión a rutas privadas (pagos, solicitudes, <mark>mi-perfil</mark>, administración) o iniciar sesión con una cuenta bloqueada. El listado y el perfil público de los cuidadores, y la consulta de cuidadores ocupados, sí se pueden ver sin cuenta.
-- 💳 **Pago automático:** al aceptar una solicitud se crea el pago pendiente con la tarifa del cuidador, y al rechazarla no se crea ninguno.
+- 💳 **Pago automático:** al completar una solicitud se crea el pago pendiente con la tarifa del cuidador (una sola vez, aunque se complete dos veces); al aceptarla o rechazarla no se crea ninguno. Se prueba con Mockito y también con el servicio real contra MySQL (<mark>SolicitudServiceImplPagoIntegrationTest</mark>).
 - 📅 **Cuidadores ocupados:** solo cuentan las solicitudes aceptadas del mismo cuidador cuyas fechas se cruzan con las pedidas; sin fecha de fin se cuenta un solo día.
 
 > [!TIP]
-> Al escribir estos tests encontré varios fallos reales y los arreglé: un pago que no existía devolvía error 500 en vez de 404, cualquier usuario podía editar o borrar la valoración de otra persona, y aceptar una solicitud no generaba el pago. Además, los errores no controlados ahora se escriben en el log para poder saber qué ha pasado.
+> Al escribir estos tests encontré varios fallos reales y los arreglé: un pago que no existía devolvía error 500 en vez de 404, cualquier usuario podía editar o borrar la valoración de otra persona, y las solicitudes no generaban su pago. Además, los errores no controlados ahora se escriben en el log para poder saber qué ha pasado.
 
 ---
 [🏠 Volver al índice](Home)
