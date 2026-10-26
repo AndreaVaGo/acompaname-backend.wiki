@@ -96,6 +96,8 @@ El administrador **observa y modera**: consulta estadísticas y listados de toda
 | 🟢 <mark>GET</mark> | <mark>/admin/usuarios</mark> | Listar los usuarios con su rol y si están activos | 🛡️ Rol <mark>ADMIN</mark> |
 | 🟣 <mark>PATCH</mark> | <mark>/admin/usuarios/{id}/activo</mark> | Bloquear (<mark>activo: false</mark>) o desbloquear (<mark>activo: true</mark>) una cuenta. El administrador no puede bloquearse a sí mismo | 🛡️ Rol <mark>ADMIN</mark> |
 | 🟢 <mark>GET</mark> | <mark>/admin/solicitudes?estado=</mark> | Listar las solicitudes, con filtro opcional por estado | 🛡️ Rol <mark>ADMIN</mark> |
+| 🟢 <mark>GET</mark> | <mark>/admin/pagos/resumen</mark> | Análisis de pagos: cobrado y pendiente, número de pagos por estado, importe medio, porcentaje cobrado, pagos sin cobrar más de 7 días, importes por tipo de cuidado y por mes (últimos seis) y cuidadores que más han cobrado | 🛡️ Rol <mark>ADMIN</mark> |
+| 🟢 <mark>GET</mark> | <mark>/admin/pagos?estado=</mark> | Listar los pagos con familia, cuidador, tipo de cuidado, importe, fecha y días desde su creación, con filtro opcional por estado | 🛡️ Rol <mark>ADMIN</mark> |
 
 ## Ejemplo de petición — Registro de usuario
 
