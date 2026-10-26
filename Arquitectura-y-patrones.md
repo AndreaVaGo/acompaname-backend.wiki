@@ -162,6 +162,7 @@ classDiagram
 ```
 
 - 📊 **Solo DTOs de salida:** el servicio convierte los datos a DTOs propios (<mark>AdminUsuarioDTOResponse</mark>, etc.) y nunca devuelve entidades; la contraseña no sale en ninguno.
+- 💶 **Pagos en su propio controlador y servicio:** <mark>AdminPagosController</mark> y <mark>AdminPagosServiceImpl</mark> (en el mismo paquete <mark>admin</mark>) para no engordar <mark>AdminServiceImpl</mark>. El servicio pide a <mark>PagoRepository</mark> dos consultas ordenadas y calcula los totales, los porcentajes, los últimos seis meses y el ranking de cuidadores. Devuelve <mark>AdminPagosResumenDTOResponse</mark> (resumen) y <mark>AdminPagoDTOResponse</mark> (detalle), y no escribe nada.
 - ✍️ **Dos únicas escrituras:** cambiar el campo <mark>activo</mark> de un usuario y borrar una valoración. Ambas llevan <mark>@Transactional</mark>. Todo lo demás son consultas.
 - 🚀 **<mark>AdminInitializer</mark>:** un <mark>CommandLineRunner</mark> que se ejecuta al arrancar (después de <mark>RoleInitializer</mark>) y crea el administrador solo si existen las variables <mark>ADMIN_EMAIL</mark> y <mark>ADMIN_PASSWORD</mark>.
 
