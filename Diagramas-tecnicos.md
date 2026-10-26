@@ -236,7 +236,7 @@ sequenceDiagram
     A->>S: estadisticas()
     S->>D: Cuenta usuarios y solicitudes, suma pagos y calcula la media
     S-->>F: EstadisticasDTOResponse
-    F->>A: GET /admin/avisos, /admin/cuidadores/mejor-valorados, /admin/valoraciones/ultimas, /admin/usuarios y /admin/solicitudes
+    F->>A: GET /admin/avisos, /admin/cuidadores/mejor-valorados, /admin/valoraciones/ultimas, /admin/usuarios, /admin/solicitudes, /admin/pagos/resumen y /admin/pagos
     A-->>F: Listas del panel
 
     Adm->>F: Pulsa Bloquear en un usuario
