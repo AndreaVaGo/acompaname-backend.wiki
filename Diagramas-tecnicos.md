@@ -196,18 +196,18 @@ sequenceDiagram
         S-->>F: 409 Conflict
     else Sin solapamiento
         S->>D: UPDATE estado = ACEPTADA
-        S->>D: INSERT pagos (PENDIENTE, tarifa del cuidador)
-        S-->>F: 200 OK (la dirección ya se muestra)
+        S-->>F: 200 OK (la dirección ya se muestra; todavía no hay pago)
     end
-
-    Fam->>F: Ve la solicitud ACEPTADA y pulsa "Pagar"
-    F->>A: PATCH /api/v1/pagos/{id}/pagar
-    A->>D: UPDATE pagos COMPLETADO (solo la familia y solo si está PENDIENTE)
 
     Cui->>F: Tras el servicio, lo marca como completado
     F->>A: PATCH /api/v1/solicitudes/{id}/estado {COMPLETADA}
     A->>S: cambiarEstado(id, COMPLETADA)
     S->>D: UPDATE estado = COMPLETADA
+    S->>D: INSERT pagos (PENDIENTE, tarifa del cuidador)
+
+    Fam->>F: Ve la solicitud COMPLETADA y pulsa "Pagar"
+    F->>A: PATCH /api/v1/pagos/{id}/pagar
+    A->>D: UPDATE pagos COMPLETADO (solo la familia y solo si está PENDIENTE)
 
     Fam->>F: Ya completado, deja una valoración
     F->>A: POST /api/v1/valoraciones {puntuacion, comentario}
