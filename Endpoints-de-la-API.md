@@ -75,7 +75,7 @@ Los roles no se crean desde la API: se crean al arrancar la aplicación (<mark>R
 
 | Método | Ruta | Descripción | Acceso |
 |---|---|---|---|
-| 🟠 <mark>POST</mark> | <mark>/pagos</mark> | Crear un pago (solo de una solicitud aceptada o completada que aún no tenga uno; <mark>409</mark> si no) | 👨‍👩‍👧 Familia de la solicitud |
+| 🟠 <mark>POST</mark> | <mark>/pagos</mark> | Crear un pago (solo de una solicitud completada que aún no tenga uno; <mark>409</mark> si no) | 👨‍👩‍👧 Familia de la solicitud |
 | 🟢 <mark>GET</mark> | <mark>/pagos</mark> | Listar los pagos del usuario | 🔒 Autenticado (familia o cuidador de la solicitud) |
 | 🟢 <mark>GET</mark> | <mark>/pagos/{id}</mark> | Obtener un pago por id | 🔒 Autenticado (familia o cuidador de la solicitud) |
 | 🔵 <mark>PUT</mark> | <mark>/pagos/{id}</mark> | Actualizar el importe (solo mientras está pendiente; <mark>409</mark> si no) | 👨‍👩‍👧 Familia de la solicitud |
