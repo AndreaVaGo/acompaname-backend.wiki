@@ -2,7 +2,7 @@
 
 # 🧪 Testing
 
-El proyecto cuenta con **447 tests** que cubren la lógica de negocio, la capa de exposición HTTP, la seguridad, el panel de administración y la integración con base de datos real:
+El proyecto cuenta con **470 tests** que cubren la lógica de negocio, la capa de exposición HTTP, la seguridad, el panel de administración y la integración con base de datos real:
 
 | Tipo | Qué comprueba |
 |---|---|
@@ -32,6 +32,7 @@ El panel tiene tests en todas las capas:
 
 - 🧩 **Servicio (Mockito):** <mark>AdminServiceImplTest</mark> (estadísticas), <mark>AdminServiceImplAvisosTest</mark>, <mark>AdminServiceImplUsuariosTest</mark> (bloquear y desbloquear, incluido que el administrador no puede bloquearse a sí mismo) y <mark>AdminServiceImplValoracionesTest</mark> (borrar valoraciones).
 - 🌐 **Controlador (MockMvc):** <mark>AdminControllerTest</mark> comprueba el código de estado y el JSON de los ocho endpoints.
+- 💶 **Pagos:** <mark>AdminPagosServiceImplTest</mark> (Mockito: totales, porcentajes, meses sin pagos a cero y ranking de cuidadores), <mark>AdminPagosControllerTest</mark> (los dos endpoints y el filtro por estado) y <mark>AdminPagosIntegrationTest</mark> (las consultas contra MySQL real). <mark>SecurityAdminTest</mark> comprueba además que los dos endpoints de pagos solo los ve el administrador.
 - 🐳 **Consultas contra MySQL real (Testcontainers):** <mark>AdminConsultasIntegrationTest</mark>, <mark>AdminAvisosIntegrationTest</mark>, <mark>AdminSolicitudesIntegrationTest</mark> y <mark>AdminValoracionesIntegrationTest</mark>. Con una base de datos de verdad se comprueba que las consultas de recuento, ingresos y medias devuelven los números correctos.
 - 🔒 **Seguridad:** <mark>SecurityAdminTest</mark> comprueba con peticiones reales que <mark>/admin/**</mark> responde <mark>401</mark> sin iniciar sesión, <mark>403</mark> a una familia o a un cuidador y <mark>200</mark> al administrador, y que una cuenta bloqueada no puede entrar.
 - 🚀 **Creación del administrador:** <mark>AdminInitializerTest</mark> (con repositorios simulados) y <mark>AdminInitializerIntegrationTest</mark> (con MySQL real).
