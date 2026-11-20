@@ -2,7 +2,7 @@
 
 # 🧪 Testing
 
-El proyecto cuenta con **470 tests** que cubren la lógica de negocio, la capa de exposición HTTP, la seguridad, el panel de administración y la integración con base de datos real:
+El proyecto cuenta con **1.192 tests** (ejecución completa del 20-11-2026, 0 fallos) que cubren la lógica de negocio, la capa de exposición HTTP, la seguridad, el panel de administración y la integración con base de datos real:
 
 | Tipo | Qué comprueba |
 |---|---|
@@ -12,6 +12,8 @@ El proyecto cuenta con **470 tests** que cubren la lógica de negocio, la capa d
 | 🐳 Integración (Testcontainers + seguridad) | Repositorios y consultas contra MySQL real y reglas de acceso con peticiones reales |
 | 🛡️ Excepciones y seguridad (unitarios) | Códigos de error y datos del usuario que inicia sesión |
 | 👑 Panel de administración | Estadísticas, avisos, moderación, bloqueo de cuentas y creación del administrador |
+| 🚦 Límite de intentos y CAPTCHA | El límite por IP (con y sin proxy de confianza), el CAPTCHA activado y desactivado |
+| 🔑 JWT y perfil de producción | Creación y lectura del token, cabeceras de seguridad y que producción no enseña errores internos |
 | 🚀 Arranque de la aplicación | Que el contexto de Spring carga |
 
 - 🧩 **Tests unitarios de Service** (<mark>Mockito</mark>): cada <mark>ServiceImpl</mark> está testeado de forma aislada, mockeando sus repositorios. Hay una clase para los casos normales y otra para los errores (<mark>...ErroresTest</mark>).
@@ -42,9 +44,47 @@ El panel tiene tests en todas las capas:
 
 ## Cobertura
 
-La cobertura se mide con **JaCoCo**. Al ejecutar <mark>./mvnw test</mark> se genera el informe en <mark>target/site/jacoco/index.html</mark>. El resultado actual es de un **96 % de instrucciones** y un **95 % de ramas**, por encima del 70 % mínimo que se pedía.
+La cobertura se mide con **JaCoCo**. Al ejecutar <mark>./mvnw test</mark> se genera el informe en <mark>target/site/jacoco/index.html</mark>. El resultado actual (medido el 20-11-2026) es de un **97 % de instrucciones** y un **95 % de ramas**, por encima del 70 % mínimo que se pedía.
 
 ![Cobertura de los tests del backend](https://github.com/AndreaVaGo/acompaname-backend/blob/main/docs/screenshots/cobertura-backend.png?raw=true)
+
+## 🆕 Tests de las funciones añadidas después de la primera entrega
+
+- 🔑 **JWT:** <mark>JwtServiceTest</mark>, <mark>JwtUsuarioConverterTest</mark>, <mark>JwtConfigurationTest</mark> y <mark>SecurityJwtIntegrationTest</mark> (con peticiones reales: token válido, caducado, manipulado y de una cuenta bloqueada).
+- 🚦 **Límite de intentos:** <mark>LimitadorDePeticionesTest</mark> y cuatro tests de integración (<mark>SecurityLimiteIntegrationTest</mark>, <mark>SecurityLimiteCabeceraFalsaIntegrationTest</mark>, <mark>SecurityLimiteIpRealProxyIntegrationTest</mark> y <mark>SecurityLimiteProxyNoConfiableIntegrationTest</mark>) que comprueban que la cabecera <mark>X-Forwarded-For</mark> solo se acepta si viene de un proxy de confianza.
+- 🤖 **CAPTCHA:** <mark>VerificadorTurnstileTest</mark>, <mark>VerificadorCaptchaDesactivadoTest</mark> y <mark>CaptchaActivadoIntegrationTest</mark>.
+- 🏭 **Producción y cabeceras:** <mark>ConfiguracionProduccionTest</mark>, <mark>ErroresProduccionIntegrationTest</mark>, <mark>SecurityCabecerasTest</mark> y <mark>PasswordNoSeMuestraTest</mark> (la contraseña nunca sale en una respuesta).
+- 🔁 **Recuperación de contraseña:** servicio, controlador, repositorio, <mark>CodificadorDeTokensTest</mark> (el token se guarda como *hash*) y dos tests de integración, uno de ellos para el límite de peticiones.
+- 💬 **Chat:** servicio, controlador, mapper, repositorio contra MySQL real y los avisos por correo (<mark>AvisosDeChatTest</mark>).
+- 🗓️ **Bloques ocupados del calendario:** servicio, controlador, mapper, repositorio, seguridad, y los tres modos de alta (manual, repetir e importar un archivo <mark>.ics</mark> con <mark>LectorDeCalendarioTest</mark>).
+- 👨‍👩‍👧 **Varias personas por solicitud:** <mark>PersonasDeSolicitudTest</mark>, los grupos de edad (<mark>SolicitudServiceImplGrupoEdadTest</mark>, <mark>SolicitudServiceImplGruposAtendidosTest</mark>), el cálculo por horas y recargo (<mark>SolicitudServiceImplHorasTest</mark>) y su integración con MySQL.
+- 📍 **Búsqueda por cercanía:** <mark>DistanciaTest</mark>, <mark>GeocodificadorNominatimTest</mark>, <mark>CercaniaServiceImplTest</mark> y <mark>CercaniaControllerTest</mark>.
+- 💡 **Sugerencias:** servicio, controlador (también el del administrador), mapper, repositorio y seguridad.
+- 📧 **Correo:** envío por SMTP, envío solo al log (desarrollo) y la configuración según el perfil.
+
+## ⚙️ Cómo se ejecutan
+
+Ejecutar todo es lento porque algunos tests arrancan MySQL con Docker. Mientras se desarrolla se puede lanzar un grupo o un solo test:
+
+```bash
+./mvnw test -Dtest='Solicitud*Test'
+./mvnw test -Dtest=SolicitudServiceImplHorasTest
+```
+
+Los tests de integración comparten **dos contenedores MySQL** (uno para los repositorios y otro para la aplicación completa, en <mark>src/test/java/.../support</mark>), así que Docker solo arranca dos bases de datos por ejecución.
+
+## 📈 Pruebas de carga
+
+La carpeta <mark>load-tests/</mark> tiene scripts de **k6** (búsqueda pública de cuidadores, login y crear, listar y borrar solicitudes). Se ejecutan **solo en local**, nunca contra una web publicada. Resultados en un portátil de desarrollo, con hasta 100 usuarios virtuales y 0 % de errores:
+
+| Escenario | Antes | Después | Arreglo |
+|---|---|---|---|
+| Búsqueda de cuidadores (p95) | 2,76 s | 241 ms | Se cambiaron las consultas N+1 por <mark>JOIN FETCH</mark> y consultas agrupadas |
+| Crear, listar y borrar solicitudes (p95) | 23,5 s | 1,15 s | Se quitó el N+1; las personas de cada solicitud se cargan con <mark>@Fetch(SUBSELECT)</mark> |
+| Login | — | unos 30 por segundo | No es un fallo: BCrypt es lento a propósito |
+
+> [!NOTE]
+> Para la prueba hay que subir <mark>RATE_LIMIT_MAX_REQUESTS</mark>, porque el límite del login (5 por minuto por IP) cortaría la carga a propósito. Después se vuelve a dejar como estaba.
 
 Además de los casos normales, hay tests pensados para los **casos límite y de seguridad**:
 
