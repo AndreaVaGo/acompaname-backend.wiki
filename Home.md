@@ -18,8 +18,8 @@ Proyecto final del bootcamp de Desarrollo Web Full Stack (850h) en **Factoría F
 - **[Modelo de datos](Modelo-de-datos)** — diagrama entidad-relación y diagrama de clases
 - **[Instalación y configuración](Instalacion-y-configuracion)** — requisitos, pasos para arrancar, variables de entorno y creación del administrador
 - **[Endpoints de la API](Endpoints-de-la-API)** — todos los endpoints con su nivel de acceso y un ejemplo
-- **[Seguridad](Seguridad)** — autenticación, roles, propietario, CORS, contraseñas y seguridad del panel de administración
-- **[Testing](Testing)** — tipos de tests, Testcontainers y cobertura
+- **[Seguridad](Seguridad)** — JWT, roles, propietario, límite de intentos, CAPTCHA, CORS, perfil de producción y seguridad del panel de administración
+- **[Testing](Testing)** — tipos de tests, Testcontainers, cobertura y pruebas de carga
 - **[Diagramas técnicos](Diagramas-tecnicos)** — casos de uso, secuencias y modelo de Chen
 - **[Diseño y gestión](Diseno-y-gestion)** — bocetos, mockups, Figma y organización en JIRA
 - **[Decisiones y roadmap](Decisiones-y-roadmap)** — decisiones técnicas, limitaciones y mejoras futuras
@@ -55,12 +55,12 @@ Y al **administrador**:
 |---|---|
 | ☕ Lenguaje | Java 21 |
 | 🍃 Framework | Spring Boot 4.1.1 |
-| 🔐 Seguridad | Spring Security (autenticación Basic Auth + roles) |
+| 🔐 Seguridad | Spring Security (JWT + roles), límite de intentos y CAPTCHA (Cloudflare Turnstile) |
 | 🗃️ Persistencia | Spring Data JPA / Hibernate |
 | 🐬 Base de datos | MySQL 8.0 (dockerizada) |
 | 🔨 Build tool | Maven |
 | ✂️ Menos código repetido (getters, setters, constructores) | Lombok |
-| 🧪 Testing | JUnit 5, Mockito, MockMvc, Testcontainers |
+| 🧪 Testing | JUnit 5, Mockito, MockMvc, Testcontainers, JaCoCo y k6 (pruebas de carga) |
 | 🐳 Contenerización | Docker / Docker Compose |
 | 🌿 Control de versiones | Git / GitHub |
 
