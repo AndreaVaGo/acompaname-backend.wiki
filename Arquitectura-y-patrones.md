@@ -24,17 +24,25 @@ Un paquete por funcionalidad:
 
 ```
 dev.andrea.acompaname_backend
-├── admin            Panel de administración (estadísticas, moderación)
-├── auth             Login / logout
+├── admin            Panel de administración (estadísticas, moderación, análisis de pagos)
+├── auth             Login (devuelve el token JWT)
+├── captcha          Verificación del CAPTCHA (Cloudflare Turnstile)
+├── caregiverprofile Perfiles de cuidador y validación de la foto
+├── chat             Mensajes de cada solicitud
+├── devdata          Datos de ejemplo (solo con el perfil dev)
 ├── generics         InterfaceGenericService (contrato CRUD común)
-├── globals          GlobalExceptionHandler
-├── payment          Pagos
-├── caregiverprofile Perfiles de cuidador
+├── geolocation      Búsqueda por cercanía (geocodificación y distancias)
+├── globals          GlobalExceptionHandler y enums compartidos (GrupoEdad...)
+├── mail             Envío de correos (SMTP o solo al log)
+├── passwordreset    Recuperar contraseña con token de un solo uso
+├── payment          Pagos y cálculo del importe
+├── review           Valoraciones
 ├── role             Roles
-├── security         SecurityConfiguration, JpaUserDetailsService
-├── servicerequest   Solicitudes de servicio
-├── user             Usuarios (y AdminInitializer, que crea el administrador)
-└── review           Valoraciones
+├── schedule         Bloques ocupados del cuidador (manual, repetir, importar .ics)
+├── security         SecurityConfiguration, JWT, límite de intentos, JpaUserDetailsService
+├── servicerequest   Solicitudes de servicio, estados y personas a cuidar
+├── suggestion       Sugerencias de los usuarios
+└── user             Usuarios (y AdminInitializer, que crea el administrador)
 ```
 
 Ejemplo del módulo de solicitudes, que sigue el mismo esquema que el resto:
@@ -173,6 +181,9 @@ classDiagram
 - 🧬 **Interfaces genéricas:** <mark>InterfaceGenericService&lt;Entity, DTORequest, DTOResponse&gt;</mark> centraliza la firma de los métodos CRUD comunes a las entidades, evitando duplicación de código.
 - 💉 **Inyección de dependencias por constructor:** en todos los <mark>Service</mark> y <mark>Controller</mark>, así las dependencias no se pueden cambiar por error y es más fácil probarlas en los tests (en vez de usar <mark>@Autowired</mark> en el atributo).
 - 🚨 **Excepciones personalizadas:** cada entidad cuenta con su propia jerarquía de excepciones (<mark>XException</mark> → <mark>XExceptionNotFound</mark>, <mark>XExceptionAccesoDenegado</mark>), capturadas de forma centralizada por un <mark>GlobalExceptionHandler</mark> (<mark>@RestControllerAdvice</mark>) que devuelve respuestas claras y con el código HTTP correcto.
+- 🔌 **Colaboradores opcionales detrás de una interfaz:** el correo, el CAPTCHA y la geocodificación tienen una interfaz y dos implementaciones (la real y una desactivada o que solo escribe en el log). En desarrollo y en los tests no hacen falta claves ni servicios externos, y si el servicio externo falla, la aplicación no se cae.
+- 📏 **Cada regla en un solo sitio:** las transiciones de estado de una solicitud están en <mark>EstadoSolicitud</mark>, los grupos de edad en <mark>GrupoEdad</mark> y el importe en <mark>CalculoDeImporte</mark>, para no repetir reglas por el código.
+- 🔑 **Seguridad sin sesión (JWT):** <mark>JwtConfiguration</mark> define cómo se firman y se comprueban los tokens, y <mark>JwtService</mark> los crea al hacer login. Spring Security valida el token de cada petición (<mark>oauth2ResourceServer</mark>) y <mark>JwtUsuarioConverter</mark> lo convierte en el usuario cargándolo de la base de datos, así que una cuenta bloqueada deja de funcionar al instante.
 - 🔒 **Encapsulación:** todos los campos de las entidades son privados, con acceso exclusivo a través de getters/setters.
 
 ---
