@@ -153,12 +153,12 @@ sequenceDiagram
     S-->>C: UsuarioDTOResponse
     C-->>F: 201 Created
     U->>F: Inicia sesión
-    F->>C: GET /api/v1/login (cabecera Basic Auth)
+    F->>C: POST /api/v1/login {email, password, captchaToken}
     alt La cuenta está bloqueada (activo = false) o la contraseña es incorrecta
         C-->>F: 401 Unauthorized
     else Credenciales válidas y cuenta activa
-        C-->>F: 200 OK {id, email, rol}
-        F->>F: Pinia guarda la sesión en sessionStorage
+        C-->>F: 200 OK {id, username, roles, token JWT}
+        F->>F: Pinia guarda la sesión y el token en sessionStorage
     end
 ```
 
@@ -178,7 +178,7 @@ sequenceDiagram
     F->>A: GET /api/v1/cuidadores/{id}
     A-->>F: Datos del perfil
     Fam->>F: Rellena fechas, dirección y necesidades, y lo envía
-    F->>A: POST /api/v1/solicitudes (Basic Auth, rol FAMILIA)
+    F->>A: POST /api/v1/solicitudes (Bearer token, rol FAMILIA)
     A->>S: storeEntity(dto)
     S->>D: INSERT solicitudes (estado PENDIENTE)
     A-->>F: 201 Created
@@ -227,7 +227,7 @@ sequenceDiagram
     participant D as MySQL
 
     Adm->>F: Inicia sesión con su email y contraseña
-    F->>A: GET /api/v1/login (Basic Auth)
+    F->>A: POST /api/v1/login {email, password, captchaToken}
     A-->>F: 200 OK {id, email, rol: ADMIN}
     F->>F: El guard del router lo lleva a /admin
 
@@ -252,7 +252,7 @@ sequenceDiagram
     A-->>F: Lista actualizada (el usuario aparece Bloqueado)
 
     Usu->>F: Intenta seguir usando la aplicación
-    F->>A: Cualquier petición con su Basic Auth
+    F->>A: Cualquier petición con su token
     A->>D: Busca al usuario y comprueba activo
     A-->>F: 401 Unauthorized (como una contraseña incorrecta)
 ```
@@ -291,11 +291,6 @@ config:
   layout: dagre
 ---
 flowchart TB
-    e_Pago["PAGO"]
-    a_Pago_id(["id"]) --- e_Pago
-    a_Pago_importe(["importe"]) --- e_Pago
-    a_Pago_estado(["estado"]) --- e_Pago
-    a_Pago_fecha(["fecha"]) --- e_Pago
     e_PerfilCuidador["PERFILCUIDADOR"]
     a_PerfilCuidador_id(["id"]) --- e_PerfilCuidador
     a_PerfilCuidador_especialidad(["especialidad"]) --- e_PerfilCuidador
@@ -309,9 +304,38 @@ flowchart TB
     a_PerfilCuidador_servicios(["servicios"]) --- e_PerfilCuidador
     a_PerfilCuidador_sexo(["sexo"]) --- e_PerfilCuidador
     a_PerfilCuidador_ciudad(["ciudad"]) --- e_PerfilCuidador
+    a_PerfilCuidador_gruposEdad(["gruposEdad"]) --- e_PerfilCuidador
+    a_PerfilCuidador_titulaciones(["titulaciones"]) --- e_PerfilCuidador
+    a_PerfilCuidador_otrasTitulaciones(["otrasTitulaciones"]) --- e_PerfilCuidador
+    a_PerfilCuidador_recargoPersonaExtra(["recargoPersonaExtra"]) --- e_PerfilCuidador
+    e_Mensaje["MENSAJE"]
+    a_Mensaje_id(["id"]) --- e_Mensaje
+    a_Mensaje_texto(["texto"]) --- e_Mensaje
+    a_Mensaje_fecha(["fecha"]) --- e_Mensaje
+    a_Mensaje_leido(["leido"]) --- e_Mensaje
+    e_PasswordResetToken["PASSWORDRESETTOKEN"]
+    a_PasswordResetToken_id(["id"]) --- e_PasswordResetToken
+    a_PasswordResetToken_tokenHash(["tokenHash"]) --- e_PasswordResetToken
+    a_PasswordResetToken_expiraEn(["expiraEn"]) --- e_PasswordResetToken
+    e_Pago["PAGO"]
+    a_Pago_id(["id"]) --- e_Pago
+    a_Pago_importe(["importe"]) --- e_Pago
+    a_Pago_estado(["estado"]) --- e_Pago
+    a_Pago_fecha(["fecha"]) --- e_Pago
+    e_Valoracion["VALORACION"]
+    a_Valoracion_id(["id"]) --- e_Valoracion
+    a_Valoracion_comentario(["comentario"]) --- e_Valoracion
+    a_Valoracion_puntuacion(["puntuacion"]) --- e_Valoracion
+    a_Valoracion_fecha(["fecha"]) --- e_Valoracion
     e_Role["ROLE"]
     a_Role_id(["id"]) --- e_Role
     a_Role_name(["name"]) --- e_Role
+    e_BloqueOcupado["BLOQUEOCUPADO"]
+    a_BloqueOcupado_id(["id"]) --- e_BloqueOcupado
+    a_BloqueOcupado_fecha(["fecha"]) --- e_BloqueOcupado
+    a_BloqueOcupado_horaInicio(["horaInicio"]) --- e_BloqueOcupado
+    a_BloqueOcupado_horaFin(["horaFin"]) --- e_BloqueOcupado
+    a_BloqueOcupado_motivo(["motivo"]) --- e_BloqueOcupado
     e_Solicitud["SOLICITUD"]
     a_Solicitud_id(["id"]) --- e_Solicitud
     a_Solicitud_tipoCuidado(["tipoCuidado"]) --- e_Solicitud
@@ -325,6 +349,14 @@ flowchart TB
     a_Solicitud_direccion(["direccion"]) --- e_Solicitud
     a_Solicitud_fechaCreacion(["fechaCreacion"]) --- e_Solicitud
     a_Solicitud_fechaAceptacion(["fechaAceptacion"]) --- e_Solicitud
+    a_Solicitud_grupoEdad(["grupoEdad"]) --- e_Solicitud
+    a_Solicitud_horaInicio(["horaInicio"]) --- e_Solicitud
+    a_Solicitud_horaFin(["horaFin"]) --- e_Solicitud
+    a_Solicitud_personas(["personas"]) --- e_Solicitud
+    e_Sugerencia["SUGERENCIA"]
+    a_Sugerencia_id(["id"]) --- e_Sugerencia
+    a_Sugerencia_texto(["texto"]) --- e_Sugerencia
+    a_Sugerencia_fecha(["fecha"]) --- e_Sugerencia
     e_Usuario["USUARIO"]
     a_Usuario_id(["id"]) --- e_Usuario
     a_Usuario_nombre(["nombre"]) --- e_Usuario
@@ -332,30 +364,40 @@ flowchart TB
     a_Usuario_telefono(["telefono"]) --- e_Usuario
     a_Usuario_password(["password"]) --- e_Usuario
     a_Usuario_activo(["activo"]) --- e_Usuario
-    e_Valoracion["VALORACION"]
-    a_Valoracion_id(["id"]) --- e_Valoracion
-    a_Valoracion_comentario(["comentario"]) --- e_Valoracion
-    a_Valoracion_puntuacion(["puntuacion"]) --- e_Valoracion
-    a_Valoracion_fecha(["fecha"]) --- e_Valoracion
 
-    r_Pago_solicitud{"se paga con"}
-    e_Solicitud ---|"1"| r_Pago_solicitud
-    r_Pago_solicitud ---|"0..1"| e_Pago
     r_PerfilCuidador_usuario{"ofrece"}
     e_Usuario ---|"1"| r_PerfilCuidador_usuario
     r_PerfilCuidador_usuario ---|"0..1"| e_PerfilCuidador
+    r_Mensaje_solicitud{"solicitud"}
+    e_Solicitud ---|"1"| r_Mensaje_solicitud
+    r_Mensaje_solicitud ---|"N"| e_Mensaje
+    r_Mensaje_emisor{"emisor"}
+    e_Usuario ---|"1"| r_Mensaje_emisor
+    r_Mensaje_emisor ---|"N"| e_Mensaje
+    r_PasswordResetToken_usuario{"usuario"}
+    e_Usuario ---|"1"| r_PasswordResetToken_usuario
+    r_PasswordResetToken_usuario ---|"N"| e_PasswordResetToken
+    r_Pago_solicitud{"se paga con"}
+    e_Solicitud ---|"1"| r_Pago_solicitud
+    r_Pago_solicitud ---|"0..1"| e_Pago
+    r_Valoracion_solicitud{"genera"}
+    e_Solicitud ---|"1"| r_Valoracion_solicitud
+    r_Valoracion_solicitud ---|"0..1"| e_Valoracion
+    r_BloqueOcupado_cuidador{"cuidador"}
+    e_PerfilCuidador ---|"1"| r_BloqueOcupado_cuidador
+    r_BloqueOcupado_cuidador ---|"N"| e_BloqueOcupado
     r_Solicitud_familia{"crea"}
     e_Usuario ---|"1"| r_Solicitud_familia
     r_Solicitud_familia ---|"N"| e_Solicitud
     r_Solicitud_cuidador{"recibe"}
     e_PerfilCuidador ---|"1"| r_Solicitud_cuidador
     r_Solicitud_cuidador ---|"N"| e_Solicitud
+    r_Sugerencia_usuario{"usuario"}
+    e_Usuario ---|"1"| r_Sugerencia_usuario
+    r_Sugerencia_usuario ---|"N"| e_Sugerencia
     r_Usuario_roles{"tiene"}
     e_Role ---|"M"| r_Usuario_roles
     r_Usuario_roles ---|"N"| e_Usuario
-    r_Valoracion_solicitud{"genera"}
-    e_Solicitud ---|"1"| r_Valoracion_solicitud
-    r_Valoracion_solicitud ---|"0..1"| e_Valoracion
 ```
 
 ---
