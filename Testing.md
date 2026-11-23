@@ -2,7 +2,7 @@
 
 # 🧪 Testing
 
-El proyecto cuenta con **1.192 tests** (ejecución completa del 20-11-2026, 0 fallos) que cubren la lógica de negocio, la capa de exposición HTTP, la seguridad, el panel de administración y la integración con base de datos real:
+El proyecto cuenta con **1.277 tests** (ejecución completa del 23-11-2026, 0 fallos) que cubren la lógica de negocio, la capa de exposición HTTP, la seguridad, el panel de administración y la integración con base de datos real:
 
 | Tipo | Qué comprueba |
 |---|---|
@@ -44,7 +44,7 @@ El panel tiene tests en todas las capas:
 
 ## Cobertura
 
-La cobertura se mide con **JaCoCo**. Al ejecutar <mark>./mvnw test</mark> se genera el informe en <mark>target/site/jacoco/index.html</mark>. El resultado actual (medido el 20-11-2026) es de un **97 % de instrucciones** y un **95 % de ramas**, por encima del 70 % mínimo que se pedía.
+La cobertura se mide con **JaCoCo**. Al ejecutar <mark>./mvnw test</mark> se genera el informe en <mark>target/site/jacoco/index.html</mark>. El resultado actual (medido el 23-11-2026) es de un **98 % de instrucciones** y un **95 % de ramas**, por encima del 70 % mínimo que se pedía.
 
 ![Cobertura de los tests del backend](https://github.com/AndreaVaGo/acompaname-backend/blob/main/docs/screenshots/cobertura-backend.png?raw=true)
 
