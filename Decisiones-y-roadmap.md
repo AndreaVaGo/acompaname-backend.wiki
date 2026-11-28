@@ -42,6 +42,7 @@ Documentar el porqué de las decisiones, no solo el qué, para dejar constancia 
 | ✅ **Varias personas por solicitud (hasta 5)** | Una familia puede pedir cuidado para un matrimonio o para varios hijos en una sola solicitud. Si el cuidador marcó grupos de edad, debe cubrir todos los de la solicitud. |
 | ✅ **Chat por solicitud** | Solo lo ven la familia y el cuidador de esa solicitud, y los avisos por correo no llevan el contenido del mensaje. |
 | ✅ **Calendario de bloques ocupados** (manual, repetido e importado de <mark>.ics</mark>) | El cuidador marca los ratos en los que no está libre, y al aceptar una solicitud se comprueba que no choque con ellos. |
+| ✅ **Calendario sincronizado, en un solo sentido** | La persona cuidadora pega la dirección secreta <mark>.ics</mark> de su calendario (Google, Outlook o iCloud) y el servidor la lee solo al abrir la pantalla y cada 15 minutos. Solo se leen fechas y horas, nunca los títulos, y la dirección se guarda cifrada (AES-GCM). **No es bidireccional a propósito:** esa dirección es de solo lectura, así que la app puede leer el calendario pero nunca escribir en él. Evita pedir acceso a la cuenta de la persona (OAuth), que además exigiría la verificación de la app por Google y una política de privacidad. Consecuencias: lo que se apunta en la app no aparece en el calendario externo, un bloque sincronizado que se borra en la app vuelve a aparecer en la siguiente lectura mientras la cita siga en el calendario externo, y Google puede tardar horas en publicar los cambios en su enlace. |
 | ✅ **Consultas con <mark>JOIN FETCH</mark> y <mark>@Fetch(SUBSELECT)</mark>** | Las pruebas de carga con k6 mostraron consultas N+1. Al quitarlas, la búsqueda de cuidadores pasó de 2,76 s a 241 ms y el listado de solicitudes de 23,5 s a 1,15 s. |
 
 # ⚠️ Limitaciones conocidas
@@ -64,7 +65,7 @@ Documentar el porqué de las decisiones, no solo el qué, para dejar constancia 
 - 🔐 Verificación en dos pasos (2FA)
 - 📃 Paginación de los listados
 - 📱 App web instalable (PWA)
-- 🔄 Sincronizar el calendario del cuidador (en vez de importar y exportar archivos)
+- 🔄 Sincronización del calendario en el otro sentido (un enlace <mark>.ics</mark> de salida con los servicios aceptados, o sincronización en los dos sentidos con las API de los proveedores)
 - 💳 Pasarela de pago real (por ejemplo Stripe en modo test)
 - 📹 Videollamadas y chat en tiempo real
 - 🔔 Notificaciones push
