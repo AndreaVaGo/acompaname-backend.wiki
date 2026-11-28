@@ -102,6 +102,10 @@ Son los ratos en los que el cuidador no está libre. Al aceptar una solicitud se
 | 🟠 <mark>POST</mark> | <mark>/bloques-ocupados</mark> | Añadir un bloque (<mark>fecha</mark>, <mark>horaInicio</mark>, <mark>horaFin</mark> y <mark>motivo</mark> opcional) | 🧑‍⚕️ Rol <mark>CUIDADOR</mark> |
 | 🟠 <mark>POST</mark> | <mark>/bloques-ocupados/repetir</mark> | Repetir un mismo horario entre dos fechas (<mark>desde</mark> y <mark>hasta</mark>) | 🧑‍⚕️ Rol <mark>CUIDADOR</mark> |
 | 🟠 <mark>POST</mark> | <mark>/bloques-ocupados/importar</mark> | Importar los bloques de un calendario en formato <mark>.ics</mark> (hasta 500.000 caracteres) | 🧑‍⚕️ Rol <mark>CUIDADOR</mark> |
+| 🟢 <mark>GET</mark> | <mark>/bloques-ocupados/suscripcion</mark> | Estado del calendario vinculado (si hay uno, última lectura y último error). Nunca devuelve la dirección | 🧑‍⚕️ Rol <mark>CUIDADOR</mark> |
+| 🔵 <mark>PUT</mark> | <mark>/bloques-ocupados/suscripcion</mark> | Vincular un calendario externo (<mark>url</mark>) y leerlo. Solo Google, Outlook o iCloud. Es de un solo sentido: solo se lee | 🧑‍⚕️ Rol <mark>CUIDADOR</mark> |
+| 🟠 <mark>POST</mark> | <mark>/bloques-ocupados/suscripcion/sincronizar</mark> | Volver a leer el calendario vinculado ahora | 🧑‍⚕️ Rol <mark>CUIDADOR</mark> |
+| 🔴 <mark>DELETE</mark> | <mark>/bloques-ocupados/suscripcion</mark> | Desvincular y quitar los bloques que venían de él | 🧑‍⚕️ Rol <mark>CUIDADOR</mark> |
 | 🔴 <mark>DELETE</mark> | <mark>/bloques-ocupados/{id}</mark> | Borrar un bloque propio | 🧑‍⚕️ Rol <mark>CUIDADOR</mark> (propietario) |
 
 ## Sugerencias
