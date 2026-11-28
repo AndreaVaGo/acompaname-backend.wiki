@@ -38,7 +38,7 @@ dev.andrea.acompaname_backend
 ├── payment          Pagos y cálculo del importe
 ├── review           Valoraciones
 ├── role             Roles
-├── schedule         Bloques ocupados del cuidador (manual, repetir, importar .ics)
+├── schedule         Bloques ocupados del cuidador (manual, repetir, importar .ics, sincronizar un calendario externo en un solo sentido)
 ├── security         SecurityConfiguration, JWT, límite de intentos, JpaUserDetailsService
 ├── servicerequest   Solicitudes de servicio, estados y personas a cuidar
 ├── suggestion       Sugerencias de los usuarios
