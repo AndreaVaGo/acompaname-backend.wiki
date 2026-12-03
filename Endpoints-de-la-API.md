@@ -17,7 +17,7 @@ Todos los endpoints tienen como prefijo base: <mark>/api/v1</mark>
 | 🟠 <mark>POST</mark> | <mark>/olvide-password</mark> | Pide el correo para restablecer la contraseña. Responde lo mismo exista o no el email | 🔓 Público |
 | 🟠 <mark>POST</mark> | <mark>/restablecer-password</mark> | Cambia la contraseña con el token recibido por correo (de un solo uso y con caducidad) | 🔓 Público |
 
-El token se envía en cada petición en la cabecera <mark>Authorization: Bearer &lt;token&gt;</mark>. No hay <mark>/logout</mark> en el servidor: como la API no guarda sesiones, cerrar sesión es borrar el token en el frontend.
+El token se envía en cada petición en la cabecera <mark>Authorization: Bearer &lt;token&gt;</mark>. No hay <mark>/logout</mark> en el servidor: como la API no guarda sesiones, cerrar sesión en un dispositivo es borrar el token en el frontend. Para cerrar las sesiones abiertas en **todos** los dispositivos existe <mark>POST /usuarios/{id}/cerrar-sesiones</mark>: el servidor anota desde cuándo valen los tokens y rechaza los emitidos antes.
 
 ## Usuarios (`/usuarios`)
 
@@ -29,6 +29,8 @@ El token se envía en cada petición en la cabecera <mark>Authorization: Bearer 
 | 🔴 <mark>DELETE</mark> | <mark>/usuarios/{id}</mark> | Eliminar un usuario | 🔒 Autenticado (propietario) |
 | 🟣 <mark>PATCH</mark> | <mark>/usuarios/{id}/password</mark> | Cambiar la contraseña | 🔒 Autenticado (propietario) |
 | 🟣 <mark>PATCH</mark> | <mark>/usuarios/{id}/contacto</mark> | Actualizar nombre y teléfono | 🔒 Autenticado (propietario) |
+| 🟠 <mark>POST</mark> | <mark>/usuarios/{id}/cerrar-sesiones</mark> | Cierra las sesiones abiertas en todos los dispositivos (los tokens anteriores dejan de valer). Responde <mark>204</mark> | 🔒 Autenticado (propietario) |
+| 🟢 <mark>GET</mark> | <mark>/usuarios/{id}/mis-datos</mark> | Descarga todos los datos de la persona en un JSON (derecho de acceso, RGPD). No incluye la contraseña ni los tokens; la cuidadora no recibe los datos del paciente de la familia | 🔒 Autenticado (propietario) |
 
 ## Roles (`/roles`)
 
@@ -54,7 +56,7 @@ Los roles no se crean desde la API: se crean al arrancar la aplicación (<mark>R
 
 | Método | Ruta | Descripción | Acceso |
 |---|---|---|---|
-| 🟠 <mark>POST</mark> | <mark>/solicitudes</mark> | Crear una solicitud de servicio, con de 1 a 5 personas a cuidar (nombre, edad y grupo de edad). El importe lo calcula el servidor | 👨‍👩‍👧 Rol <mark>FAMILIA</mark> |
+| 🟠 <mark>POST</mark> | <mark>/solicitudes</mark> | Crear una solicitud de servicio, con de 1 a 5 personas a cuidar (nombre, edad y grupo de edad). Exige <mark>consentimiento: true</mark> (casilla de consentimiento explícito de la familia; si falta responde <mark>400</mark>). El importe lo calcula el servidor | 👨‍👩‍👧 Rol <mark>FAMILIA</mark> |
 | 🟢 <mark>GET</mark> | <mark>/solicitudes</mark> | Solo devuelve las solicitudes del propio usuario (igual que <mark>mis-solicitudes</mark>) | 🔒 Autenticado |
 | 🟢 <mark>GET</mark> | <mark>/solicitudes/{id}</mark> | Obtener una solicitud por id | 🔒 Autenticado (familia o cuidador de la solicitud) |
 | 🟢 <mark>GET</mark> | <mark>/solicitudes/mis-solicitudes</mark> | Solicitudes del usuario autenticado | 🔒 Autenticado |
